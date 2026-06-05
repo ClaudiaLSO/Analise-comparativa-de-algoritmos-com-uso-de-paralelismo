@@ -13,38 +13,30 @@ import java.util.Map;
 public class GraficoResultados extends JFrame {
 
     public GraficoResultados() {
-        // Título da Janela do Swing
         super("Gráfico de Desempenho - Computação Paralela");
 
-        // Cria o conjunto de dados para o gráfico
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
-
-        // Estrutura para calcular a média (Chave: "Arquivo|Metodo", Valor: [somaTempos, contagem])
         Map<String, double[]> dadosMedia = new HashMap<>();
 
         try (BufferedReader br = new BufferedReader(new FileReader("resultados_analise.csv"))) {
-            String linha = br.readLine(); // Pula a primeira linha (cabeçalho)
+            String linha = br.readLine(); 
             
             while ((linha = br.readLine()) != null) {
                 String[] colunas = linha.split(",");
                 
-                // Extraindo as colunas com base no CSV gerado
-                String arquivo = colunas[0].replace(".txt", ""); // Remove o .txt para ficar bonito
+                String arquivo = colunas[0].replace(".txt", ""); 
                 String metodo = colunas[2];
                 String threads = colunas[3];
                 double tempo = Double.parseDouble(colunas[6]);
 
-                // Ajusta o nome para exibir direitinho no gráfico
                 String labelMetodo = metodo.equals("ParallelCPU") ? "Parallel CPU (" + threads + " threads)" : metodo;
                 String chave = arquivo + "|" + labelMetodo;
 
-                // Soma os tempos para calcular a média depois
                 dadosMedia.putIfAbsent(chave, new double[]{0.0, 0.0});
-                dadosMedia.get(chave)[0] += tempo; // Soma dos tempos
-                dadosMedia.get(chave)[1] += 1.0;   // Quantidade de execuções
+                dadosMedia.get(chave)[0] += tempo; 
+                dadosMedia.get(chave)[1] += 1.0;   
             }
 
-            // Agora, calcula a média e adiciona ao gráfico
             for (Map.Entry<String, double[]> entry : dadosMedia.entrySet()) {
                 String[] partes = entry.getKey().split("\\|");
                 String arquivo = partes[0];
@@ -54,7 +46,6 @@ public class GraficoResultados extends JFrame {
                 double quantidade = entry.getValue()[1];
                 double mediaTempo = soma / quantidade;
                 
-                // Adiciona o dado no formato: (Valor Eixo Y, Legenda da Cor, Categoria Eixo X)
                 dataset.addValue(mediaTempo, labelMetodo, arquivo);
             }
 
@@ -63,34 +54,30 @@ public class GraficoResultados extends JFrame {
             e.printStackTrace();
         }
 
-        // Cria o Gráfico de Barras usando a API JFreeChart
         JFreeChart grafico = ChartFactory.createBarChart(
-                "Comparação de Tempo Médio (ms)", // Título do Gráfico
-                "Arquivos de Texto",              // Eixo X
-                "Tempo Médio de Execução (ms)",   // Eixo Y
+                "Comparação de Tempo Médio (ms)", 
+                "Arquivos de Texto",              
+                "Tempo Médio de Execução (ms)",   
                 dataset,
                 PlotOrientation.VERTICAL,
-                true,  // Mostra legenda
-                true,  // Mostra tooltips (dicas ao passar o mouse)
-                false  // URLs não são necessárias
+                true,  
+                true,  
+                false  
         );
 
-        // Coloca o gráfico dentro de um Painel do Swing
         ChartPanel painel = new ChartPanel(grafico);
-        painel.setPreferredSize(new java.awt.Dimension(900, 600)); // Tamanho da janela
+        painel.setPreferredSize(new java.awt.Dimension(900, 600)); 
         
-        // Define o painel como conteúdo principal da Janela
         setContentPane(painel);
     }
 
     public static void main(String[] args) {
-        // Cria e exibe a janela do Swing
         java.awt.EventQueue.invokeLater(() -> {
             GraficoResultados janela = new GraficoResultados();
             janela.pack();
-            janela.setLocationRelativeTo(null); // Centraliza a janela na tela
-            janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Fecha o programa ao fechar a janela
-            janela.setVisible(true); // Exibe
+            janela.setLocationRelativeTo(null); 
+            janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); 
+            janela.setVisible(true); 
         });
     }
 }
